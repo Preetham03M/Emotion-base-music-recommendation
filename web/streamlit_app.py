@@ -90,17 +90,24 @@ def main():
     st.info("Live mood detection (continuous webcam) is available in the desktop "
             "app. Here, take a camera photo and it will predict your mood.")
 
-    tab_upload, tab_camera = st.tabs(["Upload photo", "Use camera"])
+    # radio button, not tabs - tabs start camera even when not selected
+    option = st.radio("Choose one", ["Upload photo", "Use camera"],
+                      horizontal=True)
     image = None
-    with tab_upload:
+    if option == "Upload photo":
         uploaded = st.file_uploader("Upload Image With Face",
                                     type=["jpg", "jpeg", "png"])
         if uploaded is not None:
             image = Image.open(uploaded)
-    with tab_camera:
-        shot = st.camera_input("Take a photo")
-        if shot is not None:
-            image = Image.open(shot)
+    else:
+        # camera starts only when user ticks this, untick to stop it
+        if st.checkbox("Start camera"):
+            shot = st.camera_input("Take a photo")
+            if shot is not None:
+                image = Image.open(shot)
+        else:
+            st.write("Tick Start camera when you are ready. "
+                     "Untick it to stop the camera.")
 
     emotion = None
     if image is not None:
