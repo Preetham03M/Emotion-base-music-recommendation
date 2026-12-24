@@ -1,195 +1,129 @@
-# Emotion-Based Music Recommendation System
+# Emotion Based Music Recommendation System
 
-A desktop app that detects a person's facial emotion from an uploaded photo
-and recommends songs matching that emotion.
+A music recommendation app that detects facial emotion and suggests songs matching the mood.
+
+**Live app:** https://emotion-base-music-preetham.streamlit.app/
+
+## How it works
 
 ```text
-Upload image -> Haar-cascade face detection -> 48x48 grayscale face crop
--> mini-XCEPTION-style CNN (7 emotions) -> songs for that emotion -> play
+Face photo / webcam
+    -> Haar cascade face detection (OpenCV)
+    -> face crop resized to 48x48 grayscale
+    -> mini-XCEPTION style CNN (TensorFlow / Keras)
+    -> emotion prediction with confidence
+    -> songs recommended for that emotion
 ```
 
-Emotions: `angry, disgust, scared, happy, sad, surprised, neutral`
+Emotions detected: angry, disgust, scared, happy, sad, surprised and neutral.
 
-## About this repository (honest note)
+## Features
 
-This is a **rebuild** of a B.Tech major project (Vaagdevi College of
-Engineering, CSE AI&ML, 2023–2024; team: Preetham M, Nikhil P, Mujib MD,
-Vinod Kumar K, Raviteja M; guide: Mrs. G. Vijayalaxmi) whose original code
-was lost. It was reconstructed from the surviving project report, PPT and a
-4-page code listing. The original Tkinter UI flow, Haar-cascade settings,
-48×48 preprocessing, emotion label order, and file-name-based song matching
-are preserved; bugs found in the surviving code are fixed and listed in
-[EVIDENCE_AND_DISCREPANCIES.md](EVIDENCE_AND_DISCREPANCIES.md), which also
-documents every place where the original documents disagree with each other
-(for example, the report's wearable-sensor description vs. the face-image
-code that was actually built, and three different accuracy claims).
+- Upload a face photo and get emotion prediction with confidence for all 7 emotions
+- Use camera in the web app to take a photo and predict mood
+- Live mood detection in the desktop app — webcam keeps checking the face and song list changes when mood changes
+- Song recommendations for the detected emotion
+- Desktop app (Tkinter) and web app (Streamlit)
 
-The original trained model file (`_mini_XCEPTION.106-0.65.hdf5`), dataset,
-song files and test images did **not** survive. So:
+## Tech stack
 
-- With no model in `models/`, the app runs in clearly labelled **DEMO MODE**
-  (you pick the emotion manually; recommendation and playback work fully).
-- `train.py` retrains the emotion CNN so you can produce real weights.
+- Python 3.11
+- TensorFlow / Keras — emotion CNN model
+- OpenCV — Haar cascade face detection
+- Streamlit — web app deployment
+- Tkinter — desktop app
 
-## Architecture
+## Model
 
-| Module | File | Job |
-|---|---|---|
-| Config | `src/emotion_music/config.py` | Emotion labels (original order), paths |
-| Face detection | `src/emotion_music/face_detection.py` | OpenCV Haar cascade, original settings (`scaleFactor=1.1, minNeighbors=5, minSize=(30,30)`) |
-| Preprocessing | `src/emotion_music/preprocessing.py` | Largest face, crop, resize 48×48, scale to [0,1], shape `(1,48,48,1)` |
-| Emotion model | `src/emotion_music/emotion_model.py` | Keras model inference, or honest demo fallback |
-| Recommender | `src/emotion_music/recommender.py` | Emotion → songs (local `songs/` files + CSV catalogue) |
-| Player | `src/emotion_music/player.py` | Local playback via `playsound`, or open web link |
-| GUI | `src/emotion_music/gui.py` | Tkinter UI matching the original screens |
-| CLI | `src/emotion_music/cli.py` | Command-line demo / image prediction |
-| Training | `src/emotion_music/training.py`, `train.py` | Dataset loading + mini-XCEPTION-style CNN training |
+The model is a mini-XCEPTION style CNN trained on the FER-2013 facial expression dataset.
 
-Recommendation logic (original rule, kept): a song is recommended when it
-matches the detected emotion label — originally by file name in `songs/`
-(e.g. `disgust.mp3`), now also via `data/sample_songs.csv`.
+- Training images: 28,709
+- Validation images: 3,589
+- Test images: 3,589
+- Epochs: 40
+- Best validation accuracy: 62.9%
+- **Test accuracy: 63.9%**
 
-## Setup
+Per-class test accuracy:
 
-Python **3.11** is recommended (best TensorFlow wheel support).
+| Emotion | Accuracy |
+| --- | --- |
+| Happy | 81.6% |
+| Surprised | 77.4% |
+| Disgust | 67.3% |
+| Neutral | 65.0% |
+| Sad | 57.1% |
+| Angry | 56.4% |
+| Scared | 37.1% |
+
+Full metrics are in `models/training_metrics.json`.
+
+## Run the desktop app
 
 ```bash
-git clone <your-repo-url>
-cd emotion-music-rebuild
+git clone https://github.com/Preetham03M/Emotion-base-music-recommendation.git
+cd Emotion-base-music-recommendation
 python -m venv .venv
-# Windows: .venv\Scripts\activate     Linux/macOS: source .venv/bin/activate
+# Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+python app.py --gui
 ```
 
-Demo mode and the unit tests only need `numpy` and `Pillow`:
+For live mood detection from webcam:
 
 ```bash
-pip install numpy==1.26.4 Pillow==10.4.0
+python app.py --live
 ```
 
-## Run
+Click **Start Live Mood** in the app, or use the command above. Press **q** on the camera window to stop.
+
+## Run the web app locally
 
 ```bash
-python app.py --gui                    # desktop UI (original-style)
-python app.py --gui --demo             # desktop UI, manual emotion (no model needed)
-python app.py --demo --emotion happy   # command-line demo
-python app.py --image images/face.jpg  # real prediction (needs trained model + OpenCV)
-python app.py --live                   # desktop UI + live mood from webcam
+pip install -r web/requirements.txt
+streamlit run web/streamlit_app.py
 ```
 
-GUI flow (same as the original): **Upload Image With Face** →
-**Preprocess & Detect Face in Image** → **Detect Emotion** → pick from the
-**Predicted Song** dropdown → **Play Song**.
+## Train the model
 
-## Live mood detection
+Download `fer2013.csv` from Kaggle and place it in the `data/` folder, then run:
 
-Click **Start Live Mood** in the desktop app (or run `python app.py --live`).
-Webcam will open, it will look at your face, detect your mood again and
-again, and song list will change automatically when your mood changes.
-Press **q** on camera window or **Stop Live Mood** button to stop.
-Music will not play automatically, pick a song and press **Play Song**.
-This needs the trained model in `models/` and a webcam. In demo mode
-live mood will not start.
+```bash
+python train.py --fer2013-csv data/fer2013.csv --epochs 40 --batch-size 64
+```
 
-Local songs: put your own audio files in `songs/` named with the emotion,
-e.g. `songs/happy_song1.mp3` (see `songs/README.md`). Without local files,
-sample catalogue entries open a YouTube search in your browser. No
-copyrighted audio is included in this repo.
+Trained model and metrics are saved in the `models/` folder.
 
-## Dataset
-
-The original documents never name the training dataset. The 48×48 grayscale
-input and the 7 emotion labels in the surviving code match the public
-**FER-2013** dataset, so the training script accepts FER-2013 as the
-replacement dataset (label mapping: `fear → scared`, `surprise →
-surprised`). This is a rebuild decision, not a documented original fact —
-see the evidence file.
-
-Download FER-2013 yourself (Kaggle: "FER-2013" / "Challenges in
-Representation Learning: Facial Expression Recognition Challenge"; check its
-licence/terms) and place `fer2013.csv` in `data/`. Nothing is downloaded
-automatically. Alternatively use your own folder dataset:
+## Project structure
 
 ```text
-data/faces/train/happy/*.png   data/faces/train/sad/*.png   ...
-data/faces/test/happy/*.png    data/faces/test/sad/*.png    ...
+app.py                  desktop app entry point
+train.py                model training
+src/emotion_music/      face detection, preprocessing, model, recommender, GUI
+web/streamlit_app.py    Streamlit web app
+data/sample_songs.csv   song catalogue by emotion
+models/                 trained model and training metrics
+tests/                  unit tests
 ```
-
-## Train
-
-```bash
-python train.py --fer2013-csv data/fer2013.csv --epochs 60
-# or
-python train.py --data-dir data/faces --epochs 60
-```
-
-This trains a compact mini-XCEPTION-style CNN (separable-convolution
-residual modules, global average pooling, softmax over 7 emotions) with
-light augmentation, class weights (FER-2013 "disgust" is rare), best-model
-checkpointing, early stopping and learning-rate reduction. Outputs in
-`models/`: `emotion_model.keras`, `labels.json`, `training_metrics.json`
-(validation/test accuracy, per-class accuracy, confusion matrix). Then run
-`python app.py --gui` for real predictions. A laptop GPU helps but CPU
-training also works (slower); reduce `--epochs` for a quick first run.
-
-If you ever find the original `_mini_XCEPTION.106-0.65.hdf5`, drop it into
-`models/` and the app will load it directly.
-
-## Results (as documented — read carefully)
-
-The original documents contain **three conflicting accuracy claims**, none
-backed by a documented experiment for the face classifier:
-
-| Claim | Source | Problem |
-|---|---|---|
-| ~65% | Model file name `_mini_XCEPTION.106-0.65.hdf5` | Inference from checkpoint naming; unconfirmed, but realistic for 7-class FER-style recognition |
-| "up to 90%" | Report output-screens note | No experiment/split/metrics given |
-| 71.53% arousal / 71.04% valence | Report conclusion + PPT | Describes a wearable physiological-sensor study, not the face-image app |
-
-So the honest statement is: **the original face model's measured accuracy
-was not documented**. After retraining, report the numbers from your own
-`models/training_metrics.json` instead. Full analysis:
-[EVIDENCE_AND_DISCREPANCIES.md](EVIDENCE_AND_DISCREPANCIES.md).
 
 ## Tests
 
 ```bash
-python -m unittest discover -s tests -v
-python -m compileall app.py train.py src tests
+python -m unittest discover -s tests
 ```
 
-Tests cover preprocessing (shape/range/largest-face), emotion label order
-and FER-2013 mapping, recommendation matching (including the original
-`songs/` file-name rule), and training-data parsing. They run headlessly
-without OpenCV/TensorFlow.
+## Limitations
 
-## Screenshots
+- Works best with one clear, front-facing face and good lighting
+- Facial expression does not always show the real inner emotion, so predictions can be wrong sometimes, mainly for scared and angry
+- Song recommendation is based on emotion matching; personal taste and listening history are not used yet
 
-Placeholder — add yours in `docs/screenshots/` (guide inside) after running
-the app, then link them here. Original output screens are described in the
-evidence file (home → face detected → "disgust" popup → `disgust.mp3`).
+## Future scope
 
-## Limitations & future scope
+- Personalised recommendations using user feedback and listening history
+- Better model with a larger dataset
+- Playlist generation based on mood changes
 
-- One face at a time, front-facing works best (Haar cascade). Original
-  design was single uploaded image; live webcam mood detection is added
-  in the desktop app now.
-- Facial expression is an imperfect proxy for inner emotion; predictions
-  can be wrong, especially for disgust/scared/surprised.
-- Recommendation is emotion-label matching only — no personal taste,
-  history, or feedback learning yet.
-- Future scope (from the original report): wearable physiological sensors
-  (heart-rate variability, skin conductance, temperature) for continuous
-  emotion tracking, webcam/real-time inference, feedback-based
-  personalisation, and a larger/better dataset.
+## Author
 
-## Interview preparation
-
-See [INTERVIEW_GUIDE.md](INTERVIEW_GUIDE.md) — simple-English explanations,
-likely questions with honest answers, and a live-demo checklist.
-
-## Licence
-
-No licence has been chosen yet. Add one (e.g. MIT) before publishing if you
-want others to reuse the code. Dataset and any local songs keep their own
-licences and are git-ignored.
+Preetham Manigonda
