@@ -105,7 +105,7 @@ def main():
     emotion = None
     if image is not None:
         annotated, faces, gray = detect_faces(image)
-        st.image(annotated, caption="Face detection result", use_container_width=True)
+        st.image(annotated, caption="Face detection result")
 
         if faces is None:
             st.info("OpenCV is not available in this environment.")
