@@ -116,10 +116,11 @@ def main():
             if model is not None:
                 emotion, confidence, probabilities = predict_emotion(model, gray, faces)
                 st.subheader(f"Predicted emotion: {emotion} ({confidence:.1%})")
-                chart_data = {}
+                # show all emotion chances as simple bars
                 for i, name in enumerate(EMOTIONS):
-                    chart_data[name] = float(probabilities[i])
-                st.bar_chart(chart_data)
+                    chance = float(probabilities[i])
+                    st.write(name + ": " + str(round(chance * 100, 1)) + "%")
+                    st.progress(chance)
 
     # if emotion not predicted, user selects manually
     if emotion is None:
