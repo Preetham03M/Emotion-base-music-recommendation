@@ -1,0 +1,26 @@
+__pycache__/
+*.py[cod]
+.venv/
+.venv311/
+venv/
+.env
+
+# Dataset is large / licensed -- do not commit it. The trained model
+# models/emotion_model.keras IS committed so Streamlit Cloud can load it.
+models/*.hdf5
+models/*.h5
+data/fer2013.csv
+data/faces/
+
+# Local songs and test images (copyright / privacy).
+songs/*.mp3
+songs/*.wav
+songs/*.ogg
+songs/*.m4a
+songs/*.flac
+images/*
+!images/README.md
+
+.DS_Store
+.idea/
+.vscode/

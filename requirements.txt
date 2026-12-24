@@ -1,0 +1,8 @@
+# Full stack for real prediction + training.
+# Recommended: Python 3.11 (TensorFlow wheels are most reliable there).
+# Demo mode + unit tests only need numpy and Pillow.
+numpy==1.26.4
+Pillow==10.4.0
+opencv-python==4.10.0.84
+tensorflow==2.16.1
+playsound==1.2.2

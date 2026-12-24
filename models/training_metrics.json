@@ -1,0 +1,112 @@
+{
+  "emotions": [
+    "angry",
+    "disgust",
+    "scared",
+    "happy",
+    "sad",
+    "surprised",
+    "neutral"
+  ],
+  "train_samples": 28709,
+  "validation_samples": 3589,
+  "epochs_run": 40,
+  "best_validation_accuracy": 0.6288659572601318,
+  "test_samples": 3589,
+  "test_accuracy": 0.6394538868765672,
+  "confusion_matrix_rows_true_cols_pred": [
+    [
+      277,
+      11,
+      43,
+      10,
+      88,
+      11,
+      51
+    ],
+    [
+      10,
+      37,
+      5,
+      0,
+      2,
+      0,
+      1
+    ],
+    [
+      73,
+      13,
+      196,
+      12,
+      132,
+      54,
+      48
+    ],
+    [
+      41,
+      2,
+      26,
+      717,
+      40,
+      19,
+      34
+    ],
+    [
+      64,
+      6,
+      57,
+      16,
+      339,
+      9,
+      103
+    ],
+    [
+      13,
+      2,
+      50,
+      14,
+      6,
+      322,
+      9
+    ],
+    [
+      30,
+      2,
+      38,
+      25,
+      105,
+      19,
+      407
+    ]
+  ],
+  "per_class": {
+    "angry": {
+      "support": 491,
+      "accuracy": 0.5641547861507128
+    },
+    "disgust": {
+      "support": 55,
+      "accuracy": 0.6727272727272727
+    },
+    "scared": {
+      "support": 528,
+      "accuracy": 0.3712121212121212
+    },
+    "happy": {
+      "support": 879,
+      "accuracy": 0.8156996587030717
+    },
+    "sad": {
+      "support": 594,
+      "accuracy": 0.5707070707070707
+    },
+    "surprised": {
+      "support": 416,
+      "accuracy": 0.7740384615384616
+    },
+    "neutral": {
+      "support": 626,
+      "accuracy": 0.6501597444089456
+    }
+  }
+}
